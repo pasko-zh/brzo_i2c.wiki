@@ -112,7 +112,7 @@ The code is written and tested for the Arduino tool chain only. However, it is w
 Force all Functions into Instruction RAM
 -------
 All functions which need exact i2c timing are decorated with `ICACHE_RAM_ATTR`. This is especially important for the Arduino tool chain, because we want to force these functions to be always kept in (instruction) RAM. This is the other way around compared to the native tool chain, where _"Functions decorated with `ICACHE_FLASH_ATTR` are compiled to the irom section，CPU will read the function code out of FLASH chip if needed. It will be loaded in CACHE and run only if it is called"_. If `ICACHE_RAM_ATTR` is missing, the Arduino tool chain will treat them like the native tool chain treats functions decorated with `ICACHE_FLASH_ATTR`. Thus, omitting `ICACHE_RAM_ATTR` will lead to a very strange and unpredictable timing behaviour, cf. my [issue](https://github.com/esp8266/Arduino/issues/1536).
-If you use brzo i2c within inside a function, do not forget to decorate that function with `ICACHE_RAM_ATTR` as well. Otherwise you may face the same timing issues again.
+If you use brzo i2c inside another function, do not forget to decorate that function with `ICACHE_RAM_ATTR` as well. Otherwise you may face the same timing issues again when that function is called.
 
 No Interrupts during read and write
 -------
