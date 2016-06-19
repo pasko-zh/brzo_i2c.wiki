@@ -114,9 +114,25 @@ Force all Functions into Instruction RAM
 All functions which need exact i2c timing are decorated with `ICACHE_RAM_ATTR`. This is especially important for the Arduino tool chain, because we want to force these functions to be always kept in (instruction) RAM. This is the other way around compared to the native tool chain, where _"Functions decorated with `ICACHE_FLASH_ATTR` are compiled to the irom section，CPU will read the function code out of FLASH chip if needed. It will be loaded in CACHE and run only if it is called"_. If `ICACHE_RAM_ATTR` is missing, the Arduino tool chain will treat them like the native tool chain treats functions decorated with `ICACHE_FLASH_ATTR`. Thus, omitting `ICACHE_RAM_ATTR` will lead to a very strange and unpredictable timing behaviour, cf. my [issue](https://github.com/esp8266/Arduino/issues/1536).
 If you use brzo i2c inside another function, do not forget to decorate that function with `ICACHE_RAM_ATTR` as well. Otherwise you may face the same timing issues again when that function is called.
 
-No Interrupts during read and write
+"Atomic" reads and writes
 -------
-From a macroscopic view `brzo_i2c_write` and `brzo_i2c_read` are atomic and non-interruptable. Thus, all interrupts are disabled at the beginning with `RSIL %[r_temp1], 15;` and re-enabled at the end with `RSIL %[r_temp1], 0;`. Besides interrupts, there are two watchdogs on the esp8266, a soft and a hard one, i.e. a software and hardware watchdog. I did not disable the former before entering the i2c commands, because i2c commands will&mdash;or should not&mdash;take longer than the software watchdog timeout. Theoretically, if you transmit a huge amount of bytes at a very low SCL speed, it is possible that the software watchdog timeout is reached. In such a case you would have to split one "long" i2c command into smaller ones. According to ESP8266 SDK API Guide, a "task should not occupy CPU more than 10 ms, otherwise may cause Wi-Fi connection break". So, as a guideline any i2c command should not exceed 10 ms.
+From a macroscopic view `brzo_i2c_write` and `brzo_i2c_read` are "atomic" in the sense that all interrrupts are disabled: At the beginning of reads and writes all interrupts are disabled with `RSIL %[r_temp1], 15;` and re-enabled at the end with `RSIL %[r_temp1], 0;`. 
+
+**Why disabling all Interrupts?**
+
+During an active i2c read or write, it is not foreseeable what will happen if interrupt occurs. It depends on the behaviour of both the i2c master and the i2c slave: In the best case it could lead to a stretch of an SCL (half-)cycle and the slave will just ignore this. But other slaves might get "confused", especially if an interrupt occurs during ACK/NACK phases or during restarts. And thus you might end up with an i2c bus stall. So, in order to minimize such unpredictable behaviour, all interrupts are disabled.
+Note that the software watchdog is **not** disabled during reads and writes.
+
+**Maximum duration of reads and writes**
+
+Besides interrupts, there are two watchdogs on the esp8266, a soft and a hard one, i.e. a software and hardware watchdog. Assuming that the software watchdog is fed before a read or write, the software watchdog timeout gives an upper bound for the maximum duration of reads or writes. According to [espressif](http://bbs.espressif.com/viewtopic.php?f=7&t=203) (although the thread was for the RTOS SDK), the timeout is around 1 sec. 
+
+Besides watchdogs, the cpu should not be used for too long with interrupts being disabled. In older SDK documentation it said "a task should not occupy CPU more than 10 ms (milli seconds), otherwise may cause Wi-Fi connection break". In the recent SDK documentation it says, "If interrupt is disabled, CPU can only be occupied in us range and the time should not be more than 10 us (microseconds)". *I will clarify this with espressif, because with 10 usec you cannot even send one full byte at 400 KHz, i.e. only 4 bits*. 
+
+Therefore: 
+
+ - Try to break up long single writes and reads into smaller peaces. I.e. instead of sending n bytes with one `brzo_i2c_write()`, send less than n Bytes per `brzo_i2c_write()`. This will allow that interrupts could occur between i2c writes or reads. 
+ - If your i2c transaction is very long (more than 10 msec), for instance if you are using a for loop to send some data, then add an `delay(0)` or `yield()` after each iteration of your loop. 
 
 Inline Assembly
 -------
