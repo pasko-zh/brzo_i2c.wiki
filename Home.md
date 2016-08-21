@@ -10,6 +10,18 @@ Yes it is true: There are a couple of good i2c implementations for both the ardu
 
 > **Note:** You should be familiar with the i2c protocol, refer for instance to [i2c-bus.org](http://www.i2c-bus.org) or [i2c.info](http://i2c.info). Furthermore, before doing anything in software&mdash;even with this library&mdash;make sure, your i2c hardware setting is correct: Calculate the correct value of pullup resistors, especially for high SCL rates > 400 KHz, as shown in the [EDN](http://www.edn.com/design/analog/4371297/Design-calculations-for-robust-I2C-communications) or [TI](http://www.ti.com/general/docs/litabsmultiplefilelist.tsp?literatureNumber=slva689) documentation. Correctly connect your i2c slaves, e.g., do not forget to connect the (not) RESET pin of an MCP23017 as well...
 
+Wiki Overview
+-------
+* [I2C Transactions](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-transactions)
+* [SCL Speed in Fast Mode Plus](https://github.com/pasko-zh/brzo_i2c/wiki#scl-speed-in-fast-mode-plus)
+* [I2C setup and Clock Stretching](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-setup-and-clock-stretching)
+* [How the Rigol Scope shows Read NACKs](https://github.com/pasko-zh/brzo_i2c/wiki#read-nacks-with-the-rigol-scope)
+* [I2C Spikes and how they are removed](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-spikes-and-how-they-are-removed)
+* [Tool Chain Support](https://github.com/pasko-zh/brzo_i2c/wiki#tool-chain-support-arduino-and-native)
+* [Force all Functions into Instruction RAM](https://github.com/pasko-zh/brzo_i2c/wiki#force-all-functions-into-instruction-ram)
+* ["Atomic" reads and writes](https://github.com/pasko-zh/brzo_i2c/wiki#atomic-reads-and-writes)
+* [Inline Assembly](https://github.com/pasko-zh/brzo_i2c/wiki#inline-assembly)
+
 I2C Transactions
 -------
 Communication between the i2c master and its slaves usually involves a combination of i2c commands, i.e. writes and reads. For instance, write the register address pointer first and then read out a couple of bytes from it. From an implementation point of view, you would like to know if the communication as a whole succeeded or failed and you don't want to do an error handling after each command. Also, you often have i2c slaves on your bus supporting different maximal SCL speeds and you want to "talk" to each of them at their maximal speed. Setting the SCL speed should therefore be bound to a transaction and not to the i2c bus setup.
