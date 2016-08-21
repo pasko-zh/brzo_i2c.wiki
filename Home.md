@@ -78,7 +78,14 @@ I2C setup and Clock Stretching
 -------
 Before using any i2c transactions `brzo_i2c_setup(...)` needs to be called at least once. Besides setting the SDA and SCL Pins as open drain outputs, it sets the maximum time the master is waiting for SCL clock stretching. I2c slaves may stretch the clock by pulling SCL low, signalling the master to wait before next commands can be transmitted. Clock stretching is implemented in `brzo_i2c_write` and `brzo_i2c_read`.
 
-> **Note:** If the maximum time is reached and the slave still pulls SCL low, the master cannot send a STOP sequence. Hence, we have a bus stall.
+> **Bus stall:** If the timeout is exceeded, the slave will still pull SCL low and the master cannot send a STOP sequence. Hence, we have a bus stall!
+
+> **Be very careful with long clock stretching i2c devices:** If you use i2c slaves in the clock stretching mode then the corresponding brzo i2c transaction takes as long as the i2c slave stretches the clock. Remember that during an brzo i2c transactions **all interrupts are disabled** and thus you will be without any interrupts during rather a "long time". My advice is therefore to **not** use i2c slaves in "the clock stretching mode", especially if the clock stretching is in the range of 10s of msec!
+
+The following scope picture shows a SCL stretch of around **42 msec** with a HTU21 sensor. In this case the timeout was set to 50 msec: `brzo_i2c_setup(..., ..., 50000);`. See also the [HTU21 example](https://github.com/pasko-zh/brzo_i2c/tree/master/examples/HTU21D).
+
+![Clock Stretch of 42 msec](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKdFdSaXlZMWpZWkE)
+
 
 Read NACKs with the Rigol Scope
 -------
