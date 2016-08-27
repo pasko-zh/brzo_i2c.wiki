@@ -126,7 +126,7 @@ Now, the i2c writes and reads have no more spikes:
 
 Tool Chain Support: Arduino (and native)
 -------
-The code is written and tested for the Arduino tool chain only. However, it is written in inline assembly and plain C without any dependencies on any other (Arduino) libraries. So, only small modifications to the code should be necessary to compile it with the esp8266 native tool chain.
+The code is written and tested for the Arduino tool chain only. It has some dependencies on the arduino core, e.g., `pinMode(...)` or `F_CPU`. However, it seems compiling inline assembly for native toolchain is somewhat tricky :-/ When you read the [comments](http://tech.scargill.net/i2c-conundrums/#comment-23493) in Peter Scargill's Tech Blog, he (and me as well) would be happy if experts could help us :-) 
 
 Force all Functions into Instruction RAM
 -------
