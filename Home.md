@@ -17,7 +17,6 @@ Wiki Overview
 * [I2C setup and Clock Stretching](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-setup-and-clock-stretching)
 * [How the Rigol Scope shows Read NACKs](https://github.com/pasko-zh/brzo_i2c/wiki#read-nacks-with-the-rigol-scope)
 * [I2C Spikes and how they are removed](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-spikes-and-how-they-are-removed)
-* [Tool Chain Support](https://github.com/pasko-zh/brzo_i2c/wiki#tool-chain-support-arduino-and-native)
 * [Force all Functions into Instruction RAM](https://github.com/pasko-zh/brzo_i2c/wiki#force-all-functions-into-instruction-ram)
 * ["Atomic" reads and writes](https://github.com/pasko-zh/brzo_i2c/wiki#atomic-reads-and-writes)
 * [Inline Assembly](https://github.com/pasko-zh/brzo_i2c/wiki#inline-assembly)
@@ -124,9 +123,6 @@ Now, the i2c writes and reads have no more spikes:
 
 ![i2c ACK Spike removed](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKUEI5LWhrTDhCQTA)
 
-Tool Chain Support: Arduino (and native)
--------
-The code is written and tested for the Arduino tool chain only. It has some dependencies on the arduino core, e.g., `pinMode(...)` or `F_CPU`. However, it seems compiling inline assembly for native toolchain is somewhat tricky :-/ When you read the [comments](http://tech.scargill.net/i2c-conundrums/#comment-23493) in Peter Scargill's Tech Blog, he (and me as well) would be happy if experts could help us :-) 
 
 Force all Functions into Instruction RAM
 -------
