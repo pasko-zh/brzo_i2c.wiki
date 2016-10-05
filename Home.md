@@ -114,7 +114,8 @@ Now, the i2c writes and reads have no more spikes:
 
 I2C Acknowledge Polling
 -------
-TEXT here.
+Acknowledge Polling is only found with EEPROMs, e.g., from ATMEL or Microchip. The basic operation is as follows:
+![ACK Polling]( https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKRW5fdlRhWVFGcXc)
 
 Read NACKs with the Rigol Scope
 -------
