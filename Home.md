@@ -16,7 +16,7 @@ Wiki Overview
 * [SCL Speed in Fast Mode Plus](https://github.com/pasko-zh/brzo_i2c/wiki#scl-speed-in-fast-mode-plus)
 * [I2C setup and Clock Stretching](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-setup-and-clock-stretching)
 * [I2C Spikes and how they are removed](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-spikes-and-how-they-are-removed)
-* I2C ACK Polling
+* [I2C Acknowledge Polling](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-acknowledge-polling)
 * [How the Rigol Scope shows Read NACKs](https://github.com/pasko-zh/brzo_i2c/wiki#read-nacks-with-the-rigol-scope)
 * [Force all Functions into Instruction RAM](https://github.com/pasko-zh/brzo_i2c/wiki#force-all-functions-into-instruction-ram)
 * ["Atomic" reads and writes](https://github.com/pasko-zh/brzo_i2c/wiki#atomic-reads-and-writes)
