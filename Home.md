@@ -114,7 +114,7 @@ Now, the i2c writes and reads have no more spikes:
 
 I2C Acknowledge Polling
 -------
-Acknowledge Polling is only found with EEPROMs, e.g., from ATMEL or Microchip. The basic operation is as follows:
+Acknowledge Polling is only found with EEPROMs, e.g., from ATMEL or Microchip. EEPROMs need internal write cycles to actually store the data. These internal write cycles take up to a maximum time tw to complete, but very often the acutal needed time is much shorter than tw. Therefore, there is a mechanism called Acknowledge Polling, where the Master polls for an ACK that signals the completion of the internal write cycle. The basic operation is as follows:
 ![ACK Polling]( https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKRW5fdlRhWVFGcXc)
 
 Read NACKs with the Rigol Scope
