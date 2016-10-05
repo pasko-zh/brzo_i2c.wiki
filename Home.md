@@ -15,8 +15,9 @@ Wiki Overview
 * [I2C Transactions](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-transactions)
 * [SCL Speed in Fast Mode Plus](https://github.com/pasko-zh/brzo_i2c/wiki#scl-speed-in-fast-mode-plus)
 * [I2C setup and Clock Stretching](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-setup-and-clock-stretching)
-* [How the Rigol Scope shows Read NACKs](https://github.com/pasko-zh/brzo_i2c/wiki#read-nacks-with-the-rigol-scope)
 * [I2C Spikes and how they are removed](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-spikes-and-how-they-are-removed)
+* I2C ACK Polling
+* [How the Rigol Scope shows Read NACKs](https://github.com/pasko-zh/brzo_i2c/wiki#read-nacks-with-the-rigol-scope)
 * [Force all Functions into Instruction RAM](https://github.com/pasko-zh/brzo_i2c/wiki#force-all-functions-into-instruction-ram)
 * ["Atomic" reads and writes](https://github.com/pasko-zh/brzo_i2c/wiki#atomic-reads-and-writes)
 * [Inline Assembly](https://github.com/pasko-zh/brzo_i2c/wiki#inline-assembly)
@@ -85,18 +86,6 @@ The following scope picture shows a SCL stretch of around **42 msec** with a HTU
 
 ![Clock Stretch of 42 msec](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKdFdSaXlZMWpZWkE)
 
-
-Read NACKs with the Rigol Scope
--------
-When the master has read the last byte from the slave, it has to send a not acknowledge (NACK) instead of an ACK. Now, on the Rigol scope with i2c decode option this is depicted with an "**?**". Yessss, an i2c decoding error and this NACK use the **same ? symbol**! OK, it is written in the Rigol manual, but... 
-
-**It took me a couple of hours to figure out that this is not an error** :rage:
-
-![I2C NACK and Rigol Scope Questionmark](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKRUhVbjY0V21PVU0)
-
-And in details, the 9th clock cycle with the NACK and the STOP sequence:
-![I2C NACK Details](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKa0pXM19RQkxDUXc)
-
 I2C Spikes and how they are removed
 -------
 Spikes occur either during an i2c write, when the slave sends an acknowledge (ACK), the so-called ACK spike. It occurs in the 9th cycle after 8 cycles were used to transmit a byte.
@@ -123,6 +112,20 @@ Now, the i2c writes and reads have no more spikes:
 
 ![i2c ACK Spike removed](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKUEI5LWhrTDhCQTA)
 
+I2C Acknowledge Polling
+-------
+TEXT here.
+
+Read NACKs with the Rigol Scope
+-------
+When the master has read the last byte from the slave, it has to send a not acknowledge (NACK) instead of an ACK. Now, on the Rigol scope with i2c decode option this is depicted with an "**?**". Yessss, an i2c decoding error and this NACK use the **same ? symbol**! OK, it is written in the Rigol manual, but... 
+
+**It took me a couple of hours to figure out that this is not an error** :rage:
+
+![I2C NACK and Rigol Scope Questionmark](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKRUhVbjY0V21PVU0)
+
+And in details, the 9th clock cycle with the NACK and the STOP sequence:
+![I2C NACK Details](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKa0pXM19RQkxDUXc)
 
 Force all Functions into Instruction RAM
 -------
