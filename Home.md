@@ -72,9 +72,9 @@ and
 Wire.requestFrom(..., n);
 ... = Wire.read();
 ``` 
-Behind the scenes of the Wire Library the following takes place for writes: `Wire.beginTransmission(...)` sets up some internal stuff, `Wire.write(...)` writes data to an internal Wire Library buffer and eventually in `Wire.endTransmission()` the i2c communication takes place, i.e. the content of the buffer is transmitted to the i2c device. 
+Behind the scenes of the Wire Library the following takes place for writes: `Wire.beginTransmission(...)` sets up some internal stuff, `Wire.write(...)` writes data to an internal Wire Library buffer and eventually in `Wire.endTransmission()` the i2c communication takes place and the content of the buffer is transmitted to the i2c device; i.e. START, send slave address, write first byte, ..., STOP.
 
-Concerning `Wire.requestFrom(..., n)`: Behind the scenes this statement *does* read n bytes and puts them in a Wire Library buffer, i.e. i2c communication takes place.  The calls to `wire.read(...)` afterwards does *not* perform any i2c communication, instead it just returns the data from the buffer.
+Concerning `Wire.requestFrom(..., n)`: Behind the scenes this statement *does* read n bytes and puts them in a Wire Library buffer and i2c communication takes place, START, send slave address, read first byte, ..., STOP. The calls to `wire.read(...)` afterwards does *not* perform any i2c communication, instead it just returns the data from the buffer.
 
 If you would like to turn the above Wire Library code snippets into brzo i2c  you could do:
 ```c 
