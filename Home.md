@@ -13,6 +13,7 @@ Yes it is true: There are a couple of good i2c implementations for both the ardu
 Wiki Overview
 -------
 * [I2C Transactions](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-transactions)
+* [How to migrate from Wire Library](https://github.com/pasko-zh/brzo_i2c/wiki#how-to-migrate-from-wire-library-to-brzo-i2c)
 * [SCL Speed in Fast Mode Plus](https://github.com/pasko-zh/brzo_i2c/wiki#scl-speed-in-fast-mode-plus)
 * [I2C setup and Clock Stretching](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-setup-and-clock-stretching)
 * [I2C Spikes and how they are removed](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-spikes-and-how-they-are-removed)
