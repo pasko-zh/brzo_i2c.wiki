@@ -55,6 +55,43 @@ error = brzo_i2c_end_transaction();
 > - If the currently executed i2c command fails, then subsequent commands will not be executed
 > - The precondition of `brzo_i2c_start_transaction(...)` is to call at least once `brzo_i2c_setup(...)` before, typically in the "setup part" of your code.
 
+How to migrate from Wire Library to brzo i2c
+-------
+
+The "classic" Arduino Wire Library (an i2c master library) is available for the [esp8266 as well](https://github.com/esp8266/Arduino/tree/master/libraries/Wire). For many i2c devices example code is available on the basis of the Wire Library. This section gives you some hints how to migrate Wire Library code to brzo i2c.
+
+The main conceptional difference to the Wire Library are [brzo i2c transactions](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-transactions). With the Wire Library i2c read and writes are seperated, e.g., 
+```c 
+Wire.beginTransmission(...);
+Wire.write(...);
+Wire.endTransmission();
+```  
+and 
+```c 
+Wire.requestFrom(..., n);
+... = Wire.read();
+``` 
+Behind the scenes of the Wire Library the following takes place for writes: `Wire.beginTransmission(...)` sets up some internal stuff, `Wire.write(...)` writes data to an internal Wire Library buffer and eventually in `Wire.endTransmission()` the i2c communication takes place, i.e. the content of the buffer is transmitted to the i2c device. 
+
+Concerning `Wire.requestFrom(..., n)`: Behind the scenes this statement *does* read n bytes and puts them in a Wire Library buffer, i.e. i2c communication takes place.  The calls to `wire.read(...)` afterwards does *not* perform any i2c communication, instead it just returns the data from the buffer.
+
+If you would like to turn the above Wire Library code snippets into brzo i2c  you could do:
+```c 
+brzo_i2c_start_transaction(..., ...);
+  brzo_i2c_write(..., ..., false);
+returnCode = brzo_i2c_end_transaction();
+```
+and
+```c 
+brzo_i2c_start_transaction(..., ...);
+  brzo_i2c_read(..., n, false);
+returnCode = brzo_i2c_end_transaction();
+``` 
+Note that in brzo i2c you have to explicitly pass a parameter for repeated starts in every read or write. Since the default behaviour of the Wire Library  is to *not* have a repeated start, you have to pass `false` in the corresponding brzo i2c commands. 
+
+While the above approach will work, it is *not* the recommended way to migrate to brzo i2c. Instead, you should have a look at the datasheet of your i2c device and figure out how to form i2c transactions. For instance, you have to write 1 byte to a configuration register *with* repeated start and then read out 4 bytes from the i2c device with no repeated start. Thus, you would put this into *one* brzo i2c transaction. 
+Please refer to the [example code](https://github.com/pasko-zh/brzo_i2c/tree/master/examples) for some i2c devices.
+
 SCL Speed in Fast Mode Plus
 --------
 The i2c specification allows fast mode plus SCL speeds up to 1 MHz. This is supported by brzo i2c if the esp8266 CPU speed is set to 160 MHz. Given an i2c device supports fast mode plus up to 1 MHz, the typical limiting factor for higher SCL speed is the minimum pullup resistor value. In the scope picture below the SCL signal looks good at 800 KHz: The rise time is 126 nsec and slightly above the 120 nsec according to the i2c specification for fast mode plus. In that setting the pullup resistor had already the calculated minimum value of 1 kOhm. Other min/max values according to the i2c specification, like the maximum LOW-level input voltage VIL etc., are met as well&mdash;you should always check your signals with a scope.
