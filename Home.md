@@ -173,18 +173,23 @@ If you use brzo i2c inside another function, do not forget to decorate that func
 
 "Atomic" reads and writes
 -------
-From a macroscopic view `brzo_i2c_write` and `brzo_i2c_read` are "atomic" in the sense that all interrrupts are disabled: At the beginning of reads and writes all interrupts are disabled with `RSIL %[r_temp1], 15;` and re-enabled at the end with `RSIL %[r_temp1], 0;`. 
+From a macroscopic view `brzo_i2c_write` and `brzo_i2c_read` are "atomic" in the sense that all interrrupts are disabled: At the beginning of reads and writes all interrupts are disabled with `RSIL %[r_temp1], 15;` and re-enabled at the end with `RSIL %[r_temp1], 0;`. This is the default behaviour, you can change this *globally* by setting 
+`BRZO_I2C_DISABLE_INTERRUPTS` to `0` which "allows" interrupts, see [readme](https://github.com/pasko-zh/brzo_i2c#disabling-or-enabling-interrupts-during-i2c-reads-or-writes)
 
 **Why disabling all Interrupts?**
 
 During an active i2c read or write, it is not foreseeable what will happen if interrupt occurs. It depends on the behaviour of both the i2c master and the i2c slave: In the best case it could lead to a stretch of an SCL (half-)cycle and the slave will just ignore this. But other slaves might get "confused", especially if an interrupt occurs during ACK/NACK phases or during restarts. And thus you might end up with an i2c bus stall. So, in order to minimize such unpredictable behaviour, all interrupts are disabled.
+
+Depending on what else you would like to do besides i2c communications, it can be useful to allow interrupts during i2c reads or writes. 
+
 Note that the software watchdog is **not** disabled during reads and writes.
 
 **Maximum duration of reads and writes**
 
 Besides interrupts, there are two watchdogs on the esp8266, a soft and a hard one, i.e. a software and hardware watchdog. Assuming that the software watchdog is fed before a read or write, the software watchdog timeout gives an upper bound for the maximum duration of reads or writes. According to [espressif](http://bbs.espressif.com/viewtopic.php?f=7&t=203) (although the thread was for the RTOS SDK), the timeout is around 1 sec. 
 
-Besides watchdogs, the cpu should not be used for too long with interrupts being disabled. In older SDK documentation it said "a task should not occupy CPU more than 10 ms (milli seconds), otherwise may cause Wi-Fi connection break". In the recent SDK documentation it says, "If interrupt is disabled, CPU can only be occupied in us range and the time should not be more than 10 us (microseconds)". *I will clarify this with espressif, because with 10 usec you cannot even send one full byte at 400 KHz, i.e. only 4 bits*. 
+Besides watchdogs, the cpu should not be used for too long with interrupts being disabled. In older SDK documentation it said "a task should not occupy CPU more than 10 ms (milli seconds), otherwise may cause Wi-Fi connection break". In the recent SDK documentation it says, "If interrupt is disabled, CPU can only be occupied in us range and the time should not be more than 10 us (microseconds)", which is not feasible from my point of view. 
+So again, the bottom line is: If interrupts are disabled, make sure that i2c reads and writes don't take too long, especially in the context of clock stretching.
 
 Therefore: 
 
