@@ -61,18 +61,35 @@ How to migrate from Wire Library to brzo i2c
 
 The "classic" Arduino Wire Library (an i2c master library) is available for the [esp8266 as well](https://github.com/esp8266/Arduino/tree/master/libraries/Wire). For many i2c devices example code is available on the basis of the Wire Library. This section gives you some hints how to migrate Wire Library code to brzo i2c.
 
-The main conceptional difference to the Wire Library are [brzo i2c transactions](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-transactions). With the Wire Library i2c read and writes are seperated, e.g., 
+The main conceptional difference to the Wire Library are [brzo i2c transactions](https://github.com/pasko-zh/brzo_i2c/wiki#i2c-transactions). With the Wire Library i2c writes follow this pattern: 
 ```c 
 Wire.beginTransmission(...);
 Wire.write(...);
 Wire.endTransmission();
 ```  
+Behind the scenes of the Wire Library the following takes place: 
+`Wire.beginTransmission(...)` sets up some internal stuff, 
+`Wire.write(...)` writes data to an internal Wire Library buffer and eventually in 
+`Wire.endTransmission()` the i2c communication takes place and the content of the buffer is transmitted to the i2c device; i.e. START, send slave address, write first byte, ..., STOP.
+
+In Wire Library code you find very often more than one `Wire.write(...)`, e.g., 
+```c
+1 Wire.beginTransmission(.);
+2   Wire.write(A); // e.g., write a Register Pointer Byte
+3   Wire.write(B); // e.g., write some Data to fill that Register
+4   Wire.write(C); // cont.
+5 Wire.endTransmission();
+```
+
+
+UPDATE.
+
+
 and 
 ```c 
 Wire.requestFrom(..., n);
 ... = Wire.read();
 ``` 
-Behind the scenes of the Wire Library the following takes place for writes: `Wire.beginTransmission(...)` sets up some internal stuff, `Wire.write(...)` writes data to an internal Wire Library buffer and eventually in `Wire.endTransmission()` the i2c communication takes place and the content of the buffer is transmitted to the i2c device; i.e. START, send slave address, write first byte, ..., STOP.
 
 Concerning `Wire.requestFrom(..., n)`: Behind the scenes this statement *does* read n bytes and puts them in a Wire Library buffer and i2c communication takes place, START, send slave address, read first byte, ..., STOP. The calls to `wire.read(...)` afterwards does *not* perform any i2c communication, instead it just returns the data from the buffer.
 
@@ -92,6 +109,7 @@ Note that in brzo i2c you have to explicitly pass a parameter for repeated start
 
 While the above approach will work, it is *not* the recommended way to migrate to brzo i2c. Instead, you should have a look at the datasheet of your i2c device and figure out how to form i2c transactions. For instance, you have to write 1 byte to a configuration register *with* repeated start and then read out 4 bytes from the i2c device with no repeated start. Thus, you would put this into *one* brzo i2c transaction. 
 Please refer to the [example code](https://github.com/pasko-zh/brzo_i2c/tree/master/examples) for some i2c devices.
+
 
 SCL Speed in Fast Mode Plus
 --------
