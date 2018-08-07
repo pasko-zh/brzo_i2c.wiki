@@ -51,7 +51,7 @@ brzo_i2c_start_transaction(0x49, 400);
 error = brzo_i2c_end_transaction();
 ```
 > **Note:** 
-> - All commands ineide a transaction are executed immediately. They are **not** queued up until `brzo_i2c_end_transaction()` is called. (This is different from `wire.endTransmission()`)
+> - All commands inside a transaction are executed immediately. They are **not** queued up until `brzo_i2c_end_transaction()` is called. (This is different from `wire.endTransmission()`)
 > - A transaction must always end with a STOP sequence. Therefore the last command must not contain a repeated start, otherwise you will most likely stall the i2c bus! 
 > - If the currently executed i2c command fails, then subsequent commands will not be executed
 > - The precondition of `brzo_i2c_start_transaction(...)` is to call at least once `brzo_i2c_setup(...)` before, typically in the "setup part" of your code.
@@ -74,7 +74,7 @@ Behind the scenes of the Wire Library the following takes place:
 
 In Wire Library code you find very often more than one `Wire.write(...)`, e.g., 
 ```c
-1  Wire.beginTransmisswion(.);
+1  Wire.beginTransmisswion(...);
 2    Wire.write(A); // e.g., write a Register Pointer Byte
 3    Wire.write(B); // e.g., write some Data to fill that Register
 4    Wire.write(C); // cont.
@@ -82,7 +82,7 @@ In Wire Library code you find very often more than one `Wire.write(...)`, e.g.,
 ```
 Now, the following `brzo_i2c` code **does not** transmit the same i2c sequence as Wire Library:
 ```c
-6  brzo_i2c_start_transaction(.);
+6  brzo_i2c_start_transaction(...);
 7    brzo_i2c_write(A, true);
 8    buffer[0] = B;
 9    buffer[1] = C;
@@ -115,14 +115,14 @@ In Wire Library lines 1-4 do not yet transmit anything over i2c, instead an inte
 
 In `brzo_i2c`, line 7 transmitts `f, g, h` (no STOP, since repeated start is set to true). Then, line 10 does `i, j, k, l`.  
 
-Therefore, one has to fill all data to be transmitted into a buffer first and then use one `brzo_i2c_write` to send it. In the example above, this would mean:
+Therefore, one has to fill all data to be transmitted into a buffer first and then use one `brzo_i2c_write` to send it. In the example above this would mean:
 
 ```c
 buffer[0] = A;
 buffer[1] = B;
 buffer[2] = C;
 
-brzo_i2c_start_transaction(.);
+brzo_i2c_start_transaction(...);
   brzo_i2c_write(buffer, 3, false);
 resultcode = brzo_i2c_end_transaction();
 ```
