@@ -111,13 +111,25 @@ k Transmit B, C
 l STOP
 ```
 
+Why is this happening?
+In Wire Library lines 1-4 do not yet transmit anything over i2c, instead an internal buffer is filled with all the data to be transmitted. Eventually, the whole transmission takes place with line 5, i.e. the whole i2c sequence a-e takes place.
 
+In `brzo_i2c`, line 7 transmitts f, g, h (no STOP, since repeated is set start to true). Then, line 10 does i, j, k, l.  
 
+Therefore, one has to fill all data to be transmitted into a buffer first and then use one `brzo_i2c_write` to send it. In the example above, this would mean:
 
-UPDATE.
+```c
+buffer[0] = A;
+buffer[1] = B;
+buffer[2] = C;
 
+brzo_i2c_start_transaction(.);
+  brzo_i2c_write(buffer, 3, false);
+resultcode = brzo_i2c_end_transaction();
+```
 
-and 
+Concerning i2c reads, Wire Library Code looks usually like this:
+
 ```c 
 Wire.requestFrom(..., n);
 ... = Wire.read();
