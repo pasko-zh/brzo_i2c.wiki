@@ -91,12 +91,13 @@ Now, the following `brzo_i2c` code **does not** transmit the same i2c sequence a
 ```
 
 The Wire Library code has the following i2c sequence:
-
-`START
+```
+START
 Write Slave Address
 Send A 
 Send B, C
-STOP`
+STOP
+```
 
 
 UPDATE.
