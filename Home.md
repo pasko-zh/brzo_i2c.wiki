@@ -74,13 +74,21 @@ Behind the scenes of the Wire Library the following takes place:
 
 In Wire Library code you find very often more than one `Wire.write(...)`, e.g., 
 ```c
-1 Wire.beginTransmission(.);
-2   Wire.write(A); // e.g., write a Register Pointer Byte
-3   Wire.write(B); // e.g., write some Data to fill that Register
-4   Wire.write(C); // cont.
-5 Wire.endTransmission();
+1  Wire.beginTransmisswion(.);
+2    Wire.write(A); // e.g., write a Register Pointer Byte
+3    Wire.write(B); // e.g., write some Data to fill that Register
+4    Wire.write(C); // cont.
+5  Wire.endTransmission();
 ```
-
+Now, the following `brzo_i2c` code **does not** transmit the same i2c sequence as Wire Library:
+```c
+6  brzo_i2c_start_transaction(.);
+7    brzo_i2c_write(A, true);
+8    buffer[0] = B;
+9    buffer[1] = C;
+10   brzo_i2c_write(buffer,2,false);
+11 resultcode = brzo_i2c_end_transaction();
+```
 
 UPDATE.
 
