@@ -86,9 +86,18 @@ Now, the following `brzo_i2c` code **does not** transmit the same i2c sequence a
 7    brzo_i2c_write(A, true);
 8    buffer[0] = B;
 9    buffer[1] = C;
-10   brzo_i2c_write(buffer,2,false);
+10   brzo_i2c_write(buffer, 2, false);
 11 resultcode = brzo_i2c_end_transaction();
 ```
+
+The Wire Library code has the following i2c sequence:
+
+`START
+Write Slave Address
+Send A 
+Send B, C
+STOP`
+
 
 UPDATE.
 
