@@ -92,12 +92,26 @@ Now, the following `brzo_i2c` code **does not** transmit the same i2c sequence a
 
 The Wire Library code has the following i2c sequence:
 ```
-START
-Write Slave Address
-Send A 
-Send B, C
-STOP
+a START
+b Transmit Slave Address
+c Transmit A 
+d Transmit B, C
+e STOP
 ```
+
+Whereas the `brzo_i2c` code has the following i2c sequence:
+```
+f START
+g Transmit Slave Address
+h Transmit A
+  (NO STOP)
+i (REPEATED) START
+j Transmit Slave Address
+k Transmit B, C
+l STOP
+```
+
+
 
 
 UPDATE.
