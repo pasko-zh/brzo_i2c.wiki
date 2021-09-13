@@ -3,7 +3,7 @@ Why implement i2c for the esp8266 in Assembly?
 **Because I can** :smiley:
 
 Yes it is true: There are a couple of good i2c implementations for both the arduino tool chain or the native one. However, for various reasons I decided to implement i2c in inline Xtensa assembly language:
-* Robust i2c single master implementation, including SCL cock stretching support and handling of i2c errors
+* Robust i2c single master implementation, including SCL clock stretching support and handling of i2c errors
 * Clean and exact timing for SCL and SDA, e.g., removal of ACK spike
 * Fast mode plus SCL speeds: 800 KHz @ 80 MHz, 1 MHz @ 160 MHz
 * Introduction of i2C transactions: Group any combination of i2c writes or reads together, either with or without repeated start. 
