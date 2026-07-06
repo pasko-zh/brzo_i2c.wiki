@@ -29,7 +29,7 @@ Communication between the i2c master and its slaves usually involves a combinati
 
 Below is an example of two transactions to different slaves with different SCL speeds.
 ![Transactions with different SCL speeds](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKZ0xBYXVmOHFnY0k)
-![Transactions with different SCL speeds](https://drive.google.com/file/d/0B4TuuOHSvMcKZ0xBYXVmOHFnY0k/view?usp=sharing&resourcekey=0-arbO7erP4Mrhx2aDAqVwbw)
+![Transactions with different SCL speeds](https://drive.google.com/file/d/0B4TuuOHSvMcKZ0xBYXVmOHFnY0k/view?resourcekey=0-arbO7erP4Mrhx2aDAqVwbw)
 
 **What is a transaction in brzo i2c?**
 * All i2c commands belonging to a transaction are bracketed between `brzo_i2c_start_transaction` and `brzo_i2c_end_transaction`
