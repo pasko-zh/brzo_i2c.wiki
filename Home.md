@@ -28,7 +28,7 @@ I2C Transactions
 Communication between the i2c master and its slaves usually involves a combination of i2c commands, i.e. writes and reads. For instance, write the register address pointer first and then read out a couple of bytes from it. From an implementation point of view, you would like to know if the communication as a whole succeeded or failed and you don't want to do an error handling after each command. Also, you often have i2c slaves on your bus supporting different maximal SCL speeds and you want to "talk" to each of them at their maximal speed. Setting the SCL speed should therefore be bound to a transaction and not to the i2c bus setup.
 
 Below is an example of two transactions to different slaves with different SCL speeds.
-![Transactions with different SCL speeds](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKZ0xBYXVmOHFnY0k)
+![Transactions with different SCL speeds](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/Multi_SCL_speed_per_transaction.png)
 
 **What is a transaction in brzo i2c?**
 * All i2c commands belonging to a transaction are bracketed between `brzo_i2c_start_transaction` and `brzo_i2c_end_transaction`
@@ -157,7 +157,8 @@ Please refer to the [example code](https://github.com/pasko-zh/brzo_i2c/tree/mas
 SCL Speed in Fast Mode Plus
 --------
 The i2c specification allows fast mode plus SCL speeds up to 1 MHz. This is supported by brzo i2c if the esp8266 CPU speed is set to 160 MHz. Given an i2c device supports fast mode plus up to 1 MHz, the typical limiting factor for higher SCL speed is the minimum pullup resistor value. In the scope picture below the SCL signal looks good at 800 KHz: The rise time is 126 nsec and slightly above the 120 nsec according to the i2c specification for fast mode plus. In that setting the pullup resistor had already the calculated minimum value of 1 kOhm. Other min/max values according to the i2c specification, like the maximum LOW-level input voltage VIL etc., are met as well&mdash;you should always check your signals with a scope.
-![i2c 800 KHz Details](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKTV9RZkRBSTlNeVk)
+
+![i2c 800 KHz Details](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/SCL_800KHz_Raise_time_1kohm.png)
 
 **Critical timing during Read**
 
@@ -167,11 +168,11 @@ Now, there is a critical timing when SDA is sampled by the master: Will it read 
 
 To minimize the risk of such a scenario, the implementation stretches the first half cycle of the 9th clock cycle a little bit during an i2c read. 
 
-![Read ok at 800 KHz](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKdDlYNlVwTU1WTGc)
+![Read ok at 800 KHz](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/800KHz_read_OK.png)
 
-![Read fail at 900 KHz](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKR1NFcnN2TS1jN2c)
+![Read fail at 900 KHz](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/900KHz_read_Fail.png)
 
-![Read fail at 900 KHz, 255 being read](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKWGdmeVFYVWFyRlU)
+![Read fail at 900 KHz, 255 being read](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/900_read_fail_255.png)
 
 I2C setup and Clock Stretching
 -------
@@ -183,15 +184,15 @@ Before using any i2c transactions `brzo_i2c_setup(...)` needs to be called at le
 
 The following scope picture shows a SCL stretch of around **42 msec** with a HTU21 sensor. In this case the timeout was set to 50 msec: `brzo_i2c_setup(..., ..., 50000);`. See also the [HTU21 example](https://github.com/pasko-zh/brzo_i2c/tree/master/examples/HTU21D).
 
-![Clock Stretch of 42 msec](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKdFdSaXlZMWpZWkE)
+![Clock Stretch of 42 msec](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/adafruit_htu21_clockStretch.png)
 
 I2C Spikes and how they are removed
 -------
 Spikes occur either during an i2c write, when the slave sends an acknowledge (ACK), the so-called ACK spike. It occurs in the 9th cycle after 8 cycles were used to transmit a byte.
-![I2C Write ACK Spike](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKN1lYSDJVaTAyeE0)
+![I2C Write ACK Spike](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/Write_ACK_Spike.png)
 
 Another spike can occur between a read of two bytes, when the MSBit of the second byte to be read is zero. In the example below you can see the spike in the first cycle of the second byte. 
-![I2C Read Spike](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKamZoSkRTNS1kTFk)
+![I2C Read Spike](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/Read_ACK_Spike.png)
 
 Since i2c is implemented in assembly, we have full control and can thus remove those spikes by adjusting the timing in the corresponding SCL cycles. The i2c specification defines the maximum size of spikes/glitches, referred to as tsp: The "_pulse width of spikes that must be suppressed by the input filter_". Therefore, if there is a way to remove them in software, one should definitely do it. 
 
@@ -207,14 +208,14 @@ The number of iterations `iteration_scl_halfcycle` depend on the CPU Clock speed
 
 Now, the i2c writes and reads have no more spikes:
 
-![i2c ACK Spike removed](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKM2hvWjYtbWY1Rlk)
+![i2c write ACK Spike removed](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/Write_ACK_Spike_removed.png)
 
-![i2c ACK Spike removed](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKUEI5LWhrTDhCQTA)
+![i2c read ACK Spike removed](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/Read_spike_removed.png)
 
 I2C Acknowledge Polling
 -------
 Acknowledge Polling is only found with EEPROMs, e.g., from ATMEL or Microchip. EEPROMs need internal write cycles to actually store the data. These internal write cycles take up to a maximum time tw to complete, but very often the acutal needed time is much shorter than tw. Therefore, there is a mechanism called Acknowledge Polling, where the Master polls for an ACK that signals the completion of the internal write cycle. The basic operation is as follows:
-![ACK Polling](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKRW5fdlRhWVFGcXc)
+![ACK Polling](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/ACK_polling.png)
 
 Read NACKs with the Rigol Scope
 -------
@@ -222,10 +223,10 @@ When the master has read the last byte from the slave, it has to send a not ackn
 
 **It took me a couple of hours to figure out that this is not an error** :rage:
 
-![I2C NACK and Rigol Scope Questionmark](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKRUhVbjY0V21PVU0)
+![I2C NACK and Rigol Scope Questionmark](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/NACK_after_Read_Rigol_Questionmark.png)
 
 And in details, the 9th clock cycle with the NACK and the STOP sequence:
-![I2C NACK Details](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKa0pXM19RQkxDUXc)
+![I2C NACK Details](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/NACK_after_Read_Details_9th_Cycle.png)
 
 Force all Functions into Instruction RAM
 -------
@@ -259,7 +260,7 @@ Therefore:
 
 Inline Assembly
 -------
-You need the Xtensa [Overview handbook](https://drive.google.com/open?id=0B4TuuOHSvMcKbU5BUE4tSHh5OFU) and [Instruction Set Architecture Reference Manual](https://drive.google.com/open?id=0B4TuuOHSvMcKWElpdXZDUXpSZVk). For the inline assembly I used both the keyword `volatile` and the clobber `"memory"`, because GPIOs are accessed through memory mapped I/O. Since I wanted to let the compiler choose the registers, I used the output and input operand lists. Another approach would be to use registers manually and put them on the clobber list.
+You need the Xtensa [Overview handbook](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/xtensalx_overview_handbook.pdf) and [Instruction Set Architecture Reference Manual](https://github.com/pasko-zh/brzo_i2c/blob/master/wiki_files/xtensa_instructionset.pdf). For the inline assembly I used both the keyword `volatile` and the clobber `"memory"`, because GPIOs are accessed through memory mapped I/O. Since I wanted to let the compiler choose the registers, I used the output and input operand lists. Another approach would be to use registers manually and put them on the clobber list.
 
 ```c
 asm volatile (
