@@ -29,7 +29,6 @@ Communication between the i2c master and its slaves usually involves a combinati
 
 Below is an example of two transactions to different slaves with different SCL speeds.
 ![Transactions with different SCL speeds](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKZ0xBYXVmOHFnY0k)
-![Transactions with different SCL speeds](https://drive.google.com/file/d/0B4TuuOHSvMcKZ0xBYXVmOHFnY0k/view?resourcekey=0-arbO7erP4Mrhx2aDAqVwbw)
 
 **What is a transaction in brzo i2c?**
 * All i2c commands belonging to a transaction are bracketed between `brzo_i2c_start_transaction` and `brzo_i2c_end_transaction`
@@ -159,6 +158,7 @@ SCL Speed in Fast Mode Plus
 --------
 The i2c specification allows fast mode plus SCL speeds up to 1 MHz. This is supported by brzo i2c if the esp8266 CPU speed is set to 160 MHz. Given an i2c device supports fast mode plus up to 1 MHz, the typical limiting factor for higher SCL speed is the minimum pullup resistor value. In the scope picture below the SCL signal looks good at 800 KHz: The rise time is 126 nsec and slightly above the 120 nsec according to the i2c specification for fast mode plus. In that setting the pullup resistor had already the calculated minimum value of 1 kOhm. Other min/max values according to the i2c specification, like the maximum LOW-level input voltage VIL etc., are met as well&mdash;you should always check your signals with a scope.
 ![i2c 800 KHz Details](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKTV9RZkRBSTlNeVk)
+![i2c 800 KHz Details](https://drive.usercontent.google.com/download?id=0B4TuuOHSvMcKTV9RZkRBSTlNeVk&export=view&authuser=0)
 
 **Critical timing during Read**
 
