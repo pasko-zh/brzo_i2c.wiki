@@ -158,7 +158,6 @@ SCL Speed in Fast Mode Plus
 --------
 The i2c specification allows fast mode plus SCL speeds up to 1 MHz. This is supported by brzo i2c if the esp8266 CPU speed is set to 160 MHz. Given an i2c device supports fast mode plus up to 1 MHz, the typical limiting factor for higher SCL speed is the minimum pullup resistor value. In the scope picture below the SCL signal looks good at 800 KHz: The rise time is 126 nsec and slightly above the 120 nsec according to the i2c specification for fast mode plus. In that setting the pullup resistor had already the calculated minimum value of 1 kOhm. Other min/max values according to the i2c specification, like the maximum LOW-level input voltage VIL etc., are met as well&mdash;you should always check your signals with a scope.
 ![i2c 800 KHz Details](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKTV9RZkRBSTlNeVk)
-![i2c 800 KHz Details](https://drive.usercontent.google.com/download?id=0B4TuuOHSvMcKTV9RZkRBSTlNeVk&export=view&authuser=0)
 
 **Critical timing during Read**
 
@@ -215,7 +214,7 @@ Now, the i2c writes and reads have no more spikes:
 I2C Acknowledge Polling
 -------
 Acknowledge Polling is only found with EEPROMs, e.g., from ATMEL or Microchip. EEPROMs need internal write cycles to actually store the data. These internal write cycles take up to a maximum time tw to complete, but very often the acutal needed time is much shorter than tw. Therefore, there is a mechanism called Acknowledge Polling, where the Master polls for an ACK that signals the completion of the internal write cycle. The basic operation is as follows:
-![ACK Polling]( https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKRW5fdlRhWVFGcXc)
+![ACK Polling](https://drive.google.com/uc?export=view&id=0B4TuuOHSvMcKRW5fdlRhWVFGcXc)
 
 Read NACKs with the Rigol Scope
 -------
